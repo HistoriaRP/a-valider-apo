@@ -157,3 +157,5 @@ h4{font:700 17px/1.2 var(--c);margin:16px 0 6px}
 .propo{flex-wrap:wrap}.propo .son{flex:1 1 260px}
 .choisir{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}.choisir small{flex-basis:100%;color:var(--gris)}
 .choisir [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.groupe{font:700 24px/1.15 var(--c);color:var(--rouge);margin:26px 0 12px}
+.groupe+article{border-top-width:1px}

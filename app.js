@@ -103,7 +103,7 @@ const quand = (q) => { const d = Math.max(0, minute() - q); return d < 2 ? "à l
 function leDirect() {
   const l = journal(), t = sujets().length; if (!M.relais) return `<h2>En direct</h2><p class="vide">Le direct n'est pas encore branché.</p>`;
   return `<h2>En direct</h2><h4>Qui a répondu</h4><div class="qui-la">${M.membres.map((n) => { const v = sujets().filter((s) => { const r = TOUS[n]?.v[s.id]; return r && (r[0] >= 0 || r[2]); }).length, f = proposesPar(n), d = l.find((e) => e.n === n); return `<div><b>${esc(n)}</b><span>${v} réponse${v > 1 ? "s" : ""}${f ? `, ${f} fichier${f > 1 ? "s" : ""}` : ""}</span><i><u style="width:${Math.min(100, 100 * v / t)}%"></u></i><small>${d ? quand(d.q) : "pas encore venu"}</small></div>`; }).join("")}</div>
-<h4>Ce qui vient de se passer</h4><ol class="fil-direct">${l.slice(0, 80).map((e) => `<li class="${e.fort ? "fort" : ""}"><button type="button" data-aller="${esc(e.id)}"><b>${esc(e.n)}</b> ${esc(e.t)}<span>${e.s.ch === "questions" ? "" : esc(e.id.toUpperCase()) + " "}${esc(e.s.t)}</span>${e.m ? `<q>${esc(e.m)}</q>` : ""}<small>${quand(e.q)}</small></button></li>`).join("") || `<li class="vide">Personne n'a encore répondu.</li>`}</ol>`;
+<h4>Ce qui vient de se passer</h4><ol class="fil-direct">${l.slice(0, 80).map((e) => `<li class="${e.fort ? "fort" : ""}"><button type="button" data-aller="${esc(e.id)}"><b>${esc(e.n)}</b> ${esc(e.t)}<span>${esc(CHAP.find((x) => x.id === e.s.ch).t)} : ${esc(e.s.t)}</span>${e.m ? `<q>${esc(e.m)}</q>` : ""}<small>${quand(e.q)}</small></button></li>`).join("") || `<li class="vide">Personne n'a encore répondu.</li>`}</ol>`;
 }
 const proposesPar = (n) => Object.values(TOUS[n]?.f || {}).filter((r) => r[0]).length;
 function rafraichir() { // en direct, sans toucher à ce que la personne écrit ou écoute
@@ -116,7 +116,7 @@ let bulle; function annoncer(l) { if (!l.length) return; const e = l[0], b = $("
 function aller(id) { $("#nouveau").hidden = true; mot = $("#cherche").value = ""; if (!id) { chapitre = "direct"; dessiner(); return scrollTo(0, 0); } chapitre = sujets().find((s) => s.id === id).ch; filtre = "tout"; dessiner(); document.getElementById("s-" + id)?.scrollIntoView(); }
 document.addEventListener("click", (e) => { const b = e.target.closest("[data-aller]"); if (b) aller(b.dataset.aller); });
 const FILTRES = { premier: ["En premier", (s) => s.u || s.ch === "questions"], reste: ["Sans ma réponse", (s) => !repondu(s.id)], desaccord: ["Pas d'accord", (s) => desaccord(s.id) && !decision(s.id)], tranche: ["Tranchés", (s) => !!decision(s.id)], tout: ["Tout", () => true] };
-const voulus = () => sujets().filter((s) => (!chapitre || s.ch === chapitre) && (mot ? plat([s.id, s.t, s.p, s.c, ...(s.x || []), ...(s.l || []).flat(), ...(s.m || []).map((q) => q[0]), ...(s.son || []).flatMap((q) => [q.t, q.dit])].join(" ")).includes(mot) : FILTRES[filtre][1](s)));
+const voulus = () => sujets().filter((s) => (!chapitre || s.ch === chapitre) && (mot ? plat([s.gr, s.t, s.p, s.c, ...(s.x || []), ...(s.l || []).flat(), ...(s.m || []).map((q) => q[0]), ...(s.son || []).flatMap((q) => [q.t, q.dit])].join(" ")).includes(mot) : FILTRES[filtre][1](s)));
 
 const JOUE = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1v14l11-7z"/></svg>', PAUSE = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1h4v14H3zM9 1h4v14H9z"/></svg>';
 const lesAvis = (s) => { const l = avis(s.id), n = l.filter((a) => a.c >= 0).length, noms = (x) => x.map((a) => a.n === M.nom ? "toi" : a.n).join(", ");
@@ -133,7 +133,7 @@ const formFichier = (s) => M.relais ? `<details class="aj" ${s.aj ? "open" : ""}
 const textes = (x) => { const l = `<ul class="mots">${x.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>`; return x.length > 12 ? `<details class="longue"><summary>Lire les ${x.length} phrases</summary>${l}</details>` : l; };
 function carte(s) {
   const r = moi.v[s.id] || [-1, 0, ""], corps = `<div class="texte">${BANDEAU[s.et] ? `<div class="enplace ${s.et}">${BANDEAU[s.et]}</div>` : ""}<p>${esc(s.p)}</p>${s.c ? `<p>${esc(s.c)}</p>` : ""}${s.x ? textes(s.x) : ""}${s.l ? `<dl>${s.l.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join("")}</dl>` : ""}</div>`;
-  return `<article id="s-${esc(s.id)}" data-id="${esc(s.id)}"><div class="num">${s.ch === "questions" ? "?" : esc(s.id)}</div><div class="corps">
+  return `<article id="s-${esc(s.id)}" data-id="${esc(s.id)}"><div class="num">${s.no || "?"}</div><div class="corps">
 <div class="tete"><h3>${esc(s.t)}</h3><span class="qui ${s.qui}">${QUI[s.qui]}</span></div>
 ${s.img ? `<div class="deux">${corps}<button type="button" class="photo" data-grand aria-label="Voir la photo en grand : ${esc(s.t)}"><img alt="" data-img="${esc(s.img)}"></button></div>` : corps}
 ${s.m ? plan(s) : ""}
@@ -149,7 +149,7 @@ const formAjout = () => `<form id="ajout"><h3>Une question en plus ?</h3><p>Ce q
 function dessiner() {
   const y = scrollY, l = voulus(); nav(); $(".tri").hidden = chapitre === "direct"; if (chapitre === "direct") { arreter(); $("#liste").innerHTML = leDirect(); return jauge(); }
   $("#filtres").innerHTML = Object.entries(FILTRES).map(([k, [t]]) => `<button type="button" data-f="${k}" aria-pressed="${!mot && k === filtre}">${t} (<b></b>)</button>`).join("");
-  let h = "", c = ""; for (const s of l) { if (s.ch !== c) { c = s.ch; h += `<h2>${esc(CHAP.find((x) => x.id === c).t)}</h2>`; } h += carte(s); }
+  let h = "", c = "", g = ""; for (const s of l) { if (s.ch !== c) { c = s.ch; g = ""; h += `<h2>${esc(CHAP.find((x) => x.id === c).t)}</h2>`; } if (s.gr && s.gr !== g) { g = s.gr; h += `<div class="groupe" role="heading" aria-level="3">${esc(g)}</div>`; } h += carte(s); }
   $("#liste").innerHTML = (h || `<p class="vide">${mot ? "Aucun sujet avec ce mot." : filtre === "desaccord" ? "Aucun désaccord pour l'instant." : filtre === "tranche" ? "Rien n'est encore tranché." : filtre === "reste" ? "Tu as répondu à tout ici. Merci !" : "Rien ici."}</p>`) + (!chapitre || chapitre === "questions" ? formAjout() : "");
   arreter(); for (const i of document.querySelectorAll("[data-img]")) vue.observe(i); jauge(); scrollTo(0, y);
 }
@@ -187,8 +187,8 @@ $("#chapitres").onclick = (e) => { const b = e.target.closest("button"); if (!b)
 $("#filtres").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; filtre = b.dataset.f; mot = $("#cherche").value = ""; dessiner(); };
 $("#cherche").oninput = (e) => { mot = plat(e.target.value.trim()); dessiner(); };
 $("#copier").onclick = async () => {
-  const l = sujets().filter((s) => avis(s.id).length || decision(s.id)).map((s) => { const d = decision(s.id), o = options(s); return `${s.id.toUpperCase()} ${s.t}\n` + (d ? `  DÉCIDÉ : ${d}\n` : "") + avis(s.id).map((a) => `  ${a.n} : ${[o[a.c], a.m].filter(Boolean).join(". ")}`).join("\n"); });
-  l.push(...sujets().flatMap((s) => proposes(s.id).map((q) => `${s.id.toUpperCase()} ${s.t}\n  ${q.n} propose un ${q.son ? "son" : "fichier image"} : ${q.t}`)));
+  const l = sujets().filter((s) => avis(s.id).length || decision(s.id)).map((s) => { const d = decision(s.id), o = options(s); return `${s.t}\n` + (d ? `  DÉCIDÉ : ${d}\n` : "") + avis(s.id).map((a) => `  ${a.n} : ${[o[a.c], a.m].filter(Boolean).join(". ")}`).join("\n"); });
+  l.push(...sujets().flatMap((s) => proposes(s.id).map((q) => `${s.t}\n  ${q.n} propose un ${q.son ? "son" : "fichier image"} : ${q.t}`)));
   const t = `À valider, bilan de ${M.nom} (${$("#compte").textContent})\n\n${l.join("\n") || "Aucune réponse."}`;
   try { await navigator.clipboard.writeText(t); $("#copier").textContent = "Copié"; } catch { const f = Object.assign(document.createElement("a"), { href: URL.createObjectURL(new Blob([t], { type: "text/plain" })), download: "bilan_a_valider.txt" }); f.click(); $("#copier").textContent = "Téléchargé"; }
   setTimeout(() => { $("#copier").textContent = "Copier le bilan"; }, 2500);
