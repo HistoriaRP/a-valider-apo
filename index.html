@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob:; media-src blob:; style-src 'self' 'unsafe-inline'; connect-src 'self' https://discord.com; form-action 'none'; base-uri 'none'">
+<title>À valider</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="entree" hidden>
+  <form id="porte">
+    <h1>À valider</h1>
+    <p>Réservé au staff. Utilise le même nom et le même mot de passe que sur requiemrp.fr/staff.</p>
+    <label for="nom">Nom</label><input id="nom" autocomplete="username" autocapitalize="off" spellcheck="false" required>
+    <label for="mdp">Mot de passe</label><input id="mdp" type="password" autocomplete="current-password" required>
+    <button class="plein">Entrer</button>
+    <p id="erreur" role="alert"></p>
+  </form>
+</main>
+<div id="appli" hidden>
+  <header>
+    <div class="titre"><strong>À valider</strong><span id="compte"></span></div>
+    <div class="jauge" aria-hidden="true"><i id="barre"></i></div>
+    <div class="outils"><span id="etat" role="status"></span><button id="copier" type="button">Copier le bilan</button><button id="sortir" type="button">Sortir</button></div>
+  </header>
+  <nav id="chapitres" aria-label="Chapitres"></nav>
+  <main id="page">
+    <div class="tri"><div id="filtres" role="group" aria-label="Trier les sujets"></div><input id="cherche" type="search" placeholder="Chercher un mot" aria-label="Chercher un mot"></div>
+    <div id="liste"></div>
+  </main>
+</div>
+<noscript>Il faut activer JavaScript pour ouvrir cette page.</noscript>
+<dialog id="grand"><img alt="Photo en grand"><button type="button" class="plein" autofocus>Fermer</button></dialog>
+<script type="module" src="app.js"></script>
+</body>
+</html>
